@@ -14,7 +14,7 @@ object.spec.containers.all(c, !c.image.startsWith('bad.example/'))
 It admits `BAD.EXAMPLE/app`, `bad.example:443/app`, and `bad.example/app` as an init container. Give respell a Pod your policy refuses, and it finds these for you.
 
 > [!IMPORTANT]
-> respell has no release yet. Flags and output may change.
+> respell is before 1.0: flags and output may change between minor releases.
 
 ## Try it
 
@@ -23,7 +23,9 @@ go install github.com/dyokto/respell@latest
 respell -f denied-pod.yaml
 ```
 
-This asks the cluster of your current kubectl context with a server-side dry run, so every webhook, ValidatingAdmissionPolicy and built-in plugin has its say. No Pod is created. With the rule above ([e2e/policies.yaml](e2e/policies.yaml), `naive`):
+Binaries for macOS and Linux, with SBOMs and a cosign-signed checksum file, are on the [releases page](https://github.com/dyokto/respell/releases). `gh attestation verify <file> -R dyokto/respell` checks where one was built.
+
+respell asks the cluster of your current kubectl context with a server-side dry run, so every webhook, ValidatingAdmissionPolicy and built-in plugin has its say. No Pod is created. With the rule above ([e2e/policies.yaml](e2e/policies.yaml), `naive`):
 
 ```text
 $ respell -f e2e/denied.yaml -n naive

@@ -14,12 +14,27 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"time"
 
 	"sigs.k8s.io/yaml"
 
 	"github.com/dyokto/respell/internal/respell"
 )
+
+// version is set by the release build with -X. go install leaves it empty, and
+// the module version is used.
+var version string
+
+func versionString() string {
+	if version != "" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return "dev"
+}
 
 const usage = `respell sends a Pod your admission policy refuses again in other spellings
 that mean the same thing, and fails if the policy admits one.
@@ -52,11 +67,16 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	benign := fs.String("benign-image", "registry.k8s.io/pause:3.10", "an image the policy admits")
 	asJSON := fs.Bool("json", false, "print results as JSON")
 	timeout := fs.Duration("timeout", time.Minute, "time limit for the whole run")
+	showVersion := fs.Bool("version", false, "print the version")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		return 1
+	}
+	if *showVersion {
+		fmt.Fprintln(stdout, "respell", versionString())
+		return 0
 	}
 	fatal := func(err error) int { fmt.Fprintln(stderr, "respell:", err); return 1 }
 	if *file == "" || fs.NArg() > 0 {
