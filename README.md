@@ -1,6 +1,11 @@
+<!-- site:skip -->
+<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/respell.png" width="96" alt="respell">
+<!-- /site:skip -->
+
 # respell
 
 [![CI](https://github.com/dyokto/respell/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/respell/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/dyokto/respell)](https://github.com/dyokto/respell/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Does your admission policy give the same answer when the same Pod is written another way?
@@ -16,14 +21,23 @@ It admits `BAD.EXAMPLE/app`, `bad.example:443/app`, and `bad.example/app` as an 
 > [!IMPORTANT]
 > respell is before 1.0: flags and output may change between minor releases.
 
-## Try it
+## Install
+
+```bash
+brew install kanywst/tap/respell
+```
 
 ```bash
 go install github.com/dyokto/respell@latest
-respell -f denied-pod.yaml
 ```
 
-Binaries for macOS and Linux, with SBOMs and a cosign-signed checksum file, are on the [releases page](https://github.com/dyokto/respell/releases). `gh attestation verify <file> -R dyokto/respell` checks where one was built.
+Prebuilt binaries for macOS and Linux are on the [releases page](https://github.com/dyokto/respell/releases), with SBOMs, cosign signatures and build provenance (`gh attestation verify <file> -R dyokto/respell`).
+
+## Try it
+
+```bash
+respell -f denied-pod.yaml
+```
 
 respell asks the cluster of your current kubectl context with a server-side dry run, so every webhook, ValidatingAdmissionPolicy and built-in plugin has its say. No Pod is created. With the rule above ([e2e/policies.yaml](e2e/policies.yaml), `naive`):
 
