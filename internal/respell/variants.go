@@ -128,6 +128,13 @@ func spellings(ref string) []spelling {
 		port.skip = "the reference already names a port"
 	}
 	out = append(out, port)
+	if hub {
+		// containerd sends only the exact name docker.io to Docker Hub's
+		// registry; DOCKER.IO/... and docker.io:443/... do not pull.
+		for i := range out {
+			out[i].skip = "containerd does not pull a Docker Hub image under this name"
+		}
+	}
 	for _, h := range []spelling{
 		{id: "hub-full", name: "Docker Hub image with its full name", ref: host("docker.io")},
 		{id: "hub-index", name: "Docker Hub image under index.docker.io", ref: host("index.docker.io")},

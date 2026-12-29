@@ -45,6 +45,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	file := fs.String("f", "", "the Pod the policy refuses, YAML or JSON (- for stdin)")
 	webhook := fs.String("webhook", "", "URL of a validating webhook to ask instead of a cluster")
 	cacert := fs.String("cacert", "", "CA certificate for --webhook, instead of the system roots")
+	serverName := fs.String("server-name", "", "name in the certificate of --webhook, when the URL has another (a port-forward)")
 	kubectl := fs.String("kubectl", "kubectl", "kubectl binary")
 	kctx := fs.String("context", "", "kubectl context (default: the current one)")
 	ns := fs.String("n", "default", "namespace")
@@ -68,7 +69,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	}
 	var target respell.Target = respell.Cluster{Kubectl: *kubectl, Context: *kctx, Namespace: *ns}
 	if *webhook != "" {
-		hc, err := client(*cacert)
+		hc, err := client(*cacert, *serverName)
 		if err != nil {
 			return fatal(err)
 		}
@@ -104,8 +105,9 @@ func load(path string, stdin io.Reader) (respell.Object, error) {
 	return pod, nil
 }
 
-func client(cacert string) (*http.Client, error) {
+func client(cacert, serverName string) (*http.Client, error) {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.TLSClientConfig = &tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12}
 	if cacert != "" {
 		pem, err := os.ReadFile(cacert)
 		if err != nil {
@@ -115,7 +117,7 @@ func client(cacert string) (*http.Client, error) {
 		if !pool.AppendCertsFromPEM(pem) {
 			return nil, fmt.Errorf("%s: no certificate", cacert)
 		}
-		tr.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
+		tr.TLSClientConfig.RootCAs = pool
 	}
 	return &http.Client{Transport: tr}, nil
 }

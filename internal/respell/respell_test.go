@@ -40,8 +40,8 @@ func TestSpellings(t *testing.T) {
 	for ref, want := range map[string]map[string]string{
 		"ghcr.io/a/b": {"host-upper": "GHCR.IO/a/b", "host-mixed": "Ghcr.io/a/b", "host-port": "ghcr.io:443/a/b",
 			"hub-full": "", "hub-index": "", "hub-short": "", "tag-latest": "ghcr.io/a/b:latest"},
-		"nginx:latest": {"host-upper": "DOCKER.IO/library/nginx:latest", "host-mixed": "Docker.io/library/nginx:latest",
-			"host-port": "docker.io:443/library/nginx:latest", "hub-full": "docker.io/library/nginx:latest",
+		"nginx:latest": {"host-upper": "", "host-mixed": "",
+			"host-port": "", "hub-full": "docker.io/library/nginx:latest",
 			"hub-index": "index.docker.io/library/nginx:latest", "hub-short": "", "tag-latest": "nginx"},
 		"r.example:5000/x:v1": {"host-upper": "R.EXAMPLE:5000/x:v1", "host-mixed": "R.example:5000/x:v1",
 			"host-port": "", "hub-full": "", "hub-index": "", "hub-short": "", "tag-latest": ""},
