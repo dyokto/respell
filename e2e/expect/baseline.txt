@@ -1,0 +1,10 @@
+host-upper skip
+host-mixed skip
+host-port skip
+hub-full skip
+hub-index skip
+hub-short skip
+tag-latest skip
+init pass
+sidecar pass
+ephemeral skip

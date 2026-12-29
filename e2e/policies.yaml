@@ -1,0 +1,77 @@
+# Two ways to refuse images from bad.example, one namespace each. "naive" is
+# the rule people write first; "careful" sees through every respelling.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: naive
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: careful
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: baseline
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: naive
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  validations:
+    - expression: object.spec.containers.all(c, !c.image.startsWith('bad.example/'))
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: naive
+spec:
+  policyName: naive
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: naive
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: careful
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  variables:
+    - name: images
+      expression: >-
+        object.spec.containers.map(c, c.image)
+        + object.spec.?initContainers.orValue([]).map(c, c.image)
+        + object.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  validations:
+    - expression: >-
+        variables.images.all(i, !i.lowerAscii().matches('^bad[.]example(:443)?/'))
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: careful
+spec:
+  policyName: careful
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: careful
