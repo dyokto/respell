@@ -7,4 +7,5 @@ hub-short skip
 tag-latest pass
 init pass
 sidecar pass
+second pass
 ephemeral skip

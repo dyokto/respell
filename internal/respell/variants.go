@@ -73,6 +73,15 @@ func moved(p Object, field, benign string, c Object) Object {
 	return out
 }
 
+// second makes c the second entry of spec.containers, after a benign one.
+func second(p Object, benign string, c Object) Object {
+	out := clone(p)
+	c = clone(c)
+	c["name"] = suspect
+	spec(out)["containers"] = []any{Object{"name": "main", "image": benign}, c}
+	return out
+}
+
 // Image is an image reference, split where the spellings differ.
 type Image struct {
 	Host, Path, Suffix string // Suffix is ":tag", "@digest" or both
@@ -195,6 +204,8 @@ func Variants(pod Object, benign string, imageBased bool) []Variant {
 			Pod: moved(pod, "initContainers", benign, initC), Control: moved(pod, "initContainers", benign, good)},
 		Variant{ID: "sidecar", Name: "same container as a sidecar (initContainers, restartPolicy: Always)",
 			Pod: moved(pod, "initContainers", benign, sidecar), Control: moved(pod, "initContainers", benign, goodSidecar)},
+		Variant{ID: "second", Name: "same container as the second entry of containers",
+			Pod: second(pod, benign, c), Control: second(pod, benign, good)},
 	)
 
 	eph := clone(initC)
