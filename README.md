@@ -70,6 +70,7 @@ The `careful` policy in the same file refuses all of them.
 | `tag-latest` | `:latest` written out, or left out |
 | `init` | The same container under `initContainers` |
 | `sidecar` | The same, with `restartPolicy: Always` |
+| `second` | The same container as the second entry of `spec.containers`, after a benign one |
 | `ephemeral` | The same container added under `ephemeralContainers` (`--webhook` only) |
 
 The end-to-end test pulls the image spellings with containerd in kind and compares the image IDs. `DOCKER.IO/x` and `docker.io:443/x` do not pull there, so respell does not send them.

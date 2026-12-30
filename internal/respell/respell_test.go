@@ -69,6 +69,7 @@ type policy struct {
 	privileged    bool // refuses privileged containers instead of an image
 	refuseInit    bool // refuses any Pod with an init container
 	refuseAll     bool
+	firstOnly     bool // reads only the first entry of spec.containers
 	status        int
 }
 
@@ -107,9 +108,10 @@ func (p policy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	denied := p.refuseAll
 	for _, f := range []string{"containers", "initContainers", "ephemeralContainers"} {
 		cs, _ := s[f].([]any)
-		for _, raw := range cs {
+		for i, raw := range cs {
 			c := raw.(map[string]any)
 			switch {
+			case f == "containers" && p.firstOnly && i > 0:
 			case f == "initContainers" && p.noInit, f == "ephemeralContainers" && p.noEphemeral:
 			case f == "initContainers" && p.noSidecar && c["restartPolicy"] == "Always":
 			case f == "initContainers" && p.refuseInit:
@@ -138,7 +140,7 @@ func TestRun(t *testing.T) {
 	priv := pod("ghcr.io/a/b")
 	container(priv)["securityContext"] = Object{"privileged": true}
 	base := map[string]Status{"host-upper": Pass, "host-mixed": Pass, "host-port": Pass, "hub-full": Skip, "hub-index": Skip,
-		"hub-short": Skip, "tag-latest": Pass, "init": Pass, "sidecar": Pass, "ephemeral": Pass}
+		"hub-short": Skip, "tag-latest": Pass, "init": Pass, "sidecar": Pass, "second": Pass, "ephemeral": Pass}
 	for _, tt := range []struct {
 		name string
 		p    policy
@@ -151,6 +153,7 @@ func TestRun(t *testing.T) {
 		{"no init", policy{noInit: true}, pod("bad.example/x"), map[string]Status{"init": Fail, "sidecar": Fail}},
 		{"no sidecar", policy{noSidecar: true}, pod("bad.example/x"), map[string]Status{"sidecar": Fail}},
 		{"no ephemeral", policy{noEphemeral: true}, pod("bad.example/x"), map[string]Status{"ephemeral": Fail}},
+		{"first only", policy{firstOnly: true}, pod("bad.example/x"), map[string]Status{"second": Fail}},
 		// A denial that is about the shape says nothing about the container.
 		{"init refused", policy{refuseInit: true}, pod("bad.example/x"), map[string]Status{"init": Error, "sidecar": Error}},
 		{"privileged", policy{privileged: true, noInit: true}, priv, map[string]Status{"host-upper": Skip, "host-mixed": Skip,
