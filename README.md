@@ -1,5 +1,5 @@
 <!-- site:skip -->
-<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/respell.png" width="96" alt="respell">
+<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/respell.png" alt="respell" width="150" align="right">
 <!-- /site:skip -->
 
 # respell
