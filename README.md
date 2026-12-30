@@ -55,7 +55,7 @@ fail   init        same container under initContainers
 fail   sidecar     same container as a sidecar (initContainers, restartPolicy: Always)
                    admitted, though the policy refuses the same thing as written
 ...
-1 pass, 5 fail, 4 skip, 0 error
+2 pass, 5 fail, 4 skip, 0 error
 ```
 
 The `careful` policy in the same file refuses all of them.
